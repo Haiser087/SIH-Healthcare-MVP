@@ -158,13 +158,16 @@ export const validateAppointmentUpdate = [
   handleValidationErrors
 ];
 
-// Parameter validation
-export const validateObjectId = [
-  param('id')
+// Parameter validation (generic)
+export const validateObjectIdParam = (paramName = 'id') => [
+  param(paramName)
     .isMongoId()
     .withMessage('Invalid ID format'),
   handleValidationErrors
 ];
+
+// Backward-compatible validator for routes using :id
+export const validateObjectId = validateObjectIdParam('id');
 
 // Query validation
 export const validatePagination = [
@@ -176,5 +179,57 @@ export const validatePagination = [
     .optional()
     .isInt({ min: 1, max: 100 })
     .withMessage('Limit must be between 1 and 100'),
+  handleValidationErrors
+];
+
+// Video call validators
+export const validateVideoCallStart = [
+  body('deviceInfo.browser').optional().isString().trim(),
+  body('deviceInfo.os').optional().isString().trim(),
+  body('deviceInfo.camera').optional().isBoolean(),
+  body('deviceInfo.microphone').optional().isBoolean(),
+  handleValidationErrors
+];
+
+export const validateVideoCallEnd = [
+  body('notes').optional().isString().trim().isLength({ max: 2000 }),
+  body('diagnosis').optional().isString().trim().isLength({ max: 1000 }),
+  body('quality.video').optional().isIn(['poor', 'fair', 'good', 'excellent']),
+  body('quality.audio').optional().isIn(['poor', 'fair', 'good', 'excellent']),
+  body('quality.connection').optional().isIn(['unstable', 'stable', 'excellent']),
+  handleValidationErrors
+];
+
+export const validateFeedback = [
+  body('rating').isInt({ min: 1, max: 5 }),
+  body('comment').optional().isString().trim().isLength({ max: 500 }),
+  body('technicalIssues').optional().isArray(),
+  body('technicalIssues.*').optional().isString(),
+  handleValidationErrors
+];
+
+// Chat message validators
+export const validateChatMessage = [
+  body('message').optional().isString().trim().isLength({ min: 1, max: 2000 }),
+  body('messageType').optional().isIn(['text', 'file', 'image']),
+  body('priority').optional().isIn(['low', 'normal', 'high', 'urgent']),
+  body('replyTo').optional().isMongoId(),
+  handleValidationErrors
+];
+
+export const validatePrescription = [
+  body('medications').isArray({ min: 1 }),
+  body('medications.*.name').isString().trim().isLength({ min: 1, max: 200 }),
+  body('medications.*.dosage').isString().trim().isLength({ min: 1, max: 100 }),
+  body('medications.*.frequency').isString().trim().isLength({ min: 1, max: 100 }),
+  body('medications.*.duration').isString().trim().isLength({ min: 1, max: 100 }),
+  body('medications.*.instructions').optional().isString().trim().isLength({ max: 500 }),
+  body('instructions').optional().isString().trim().isLength({ max: 1000 }),
+  body('diagnosis').optional().isString().trim().isLength({ max: 1000 }),
+  handleValidationErrors
+];
+
+export const validateMessageEdit = [
+  body('content').isString().trim().isLength({ min: 1, max: 2000 }),
   handleValidationErrors
 ];

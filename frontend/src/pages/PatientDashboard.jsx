@@ -12,10 +12,13 @@ import {
   DocumentIcon,
   PlusIcon,
   BellIcon,
-  StarIcon
+  StarIcon,
+  SparklesIcon,
+  QuestionMarkCircleIcon
 } from '@heroicons/react/24/outline';
 import { getDynamicStats, dummyAppointments, dummyDoctors } from '../data/dummyData';
 import MedicalDashboard from '../components/MedicalDashboard';
+import AISymptomChecker from '../components/AISymptomChecker';
 
 const PatientDashboard = () => {
   const navigate = useNavigate();
@@ -23,6 +26,7 @@ const PatientDashboard = () => {
   const [stats, setStats] = useState(getDynamicStats());
   const [upcomingAppointments, setUpcomingAppointments] = useState([]);
   const [recentActivities, setRecentActivities] = useState([]);
+  const [showAIChatbot, setShowAIChatbot] = useState(false);
 
   useEffect(() => {
     // Simulate fetching patient-specific data
@@ -40,6 +44,15 @@ const PatientDashboard = () => {
   }, []);
 
   const quickActions = [
+    {
+      title: 'AI Symptom Checker',
+      description: 'Get personalized specialist recommendations',
+      icon: SparklesIcon,
+      color: 'from-pink-500 to-pink-600',
+      onClick: () => setShowAIChatbot(true),
+      badge: 'New',
+      featured: true
+    },
     {
       title: 'Book Appointment',
       description: 'Schedule a consultation with a doctor',
@@ -142,16 +155,32 @@ const PatientDashboard = () => {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 + index * 0.1 }}
-                  className="bg-white rounded-xl shadow-lg p-6 cursor-pointer hover:shadow-xl transition-all transform hover:-translate-y-1 border border-gray-100"
+                  className={`bg-white rounded-xl shadow-lg p-6 cursor-pointer hover:shadow-xl transition-all transform hover:-translate-y-1 border ${
+                    action.featured ? 'border-pink-200 ring-2 ring-pink-100' : 'border-gray-100'
+                  } relative overflow-hidden`}
                   onClick={action.onClick}
                 >
+                  {action.featured && (
+                    <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-pink-500 to-pink-600"></div>
+                  )}
+                  {action.badge && (
+                    <div className="absolute top-3 right-3 bg-pink-500 text-white text-xs px-2 py-1 rounded-full font-medium">
+                      {action.badge}
+                    </div>
+                  )}
                   <div className="flex items-center mb-4">
-                    <div className={`p-3 rounded-lg bg-gradient-to-r ${action.color}`}>
+                    <div className={`p-3 rounded-lg bg-gradient-to-r ${action.color} ${action.featured ? 'animate-pulse' : ''}`}>
                       <action.icon className="w-6 h-6 text-white" />
                     </div>
                   </div>
                   <h3 className="text-lg font-semibold text-gray-900 mb-2">{action.title}</h3>
                   <p className="text-gray-600 text-sm">{action.description}</p>
+                  {action.featured && (
+                    <div className="mt-3 text-pink-600 text-sm font-medium flex items-center">
+                      <SparklesIcon className="w-4 h-4 mr-1" />
+                      Powered by AI
+                    </div>
+                  )}
                 </motion.div>
               ))}
             </div>
@@ -240,6 +269,31 @@ const PatientDashboard = () => {
           </div>
         </motion.div>
       </div>
+      
+      {/* Floating AI Assistant Button */}
+      <motion.button
+        initial={{ opacity: 0, scale: 0 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ delay: 1, type: "spring" }}
+        onClick={() => setShowAIChatbot(true)}
+        className="fixed bottom-6 right-6 w-16 h-16 bg-gradient-to-r from-pink-500 to-pink-600 text-white rounded-full shadow-lg hover:shadow-xl transition-all transform hover:scale-110 flex items-center justify-center z-40 group"
+      >
+        <SparklesIcon className="w-8 h-8 group-hover:animate-pulse" />
+        <div className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 rounded-full flex items-center justify-center text-xs font-bold animate-pulse">
+          AI
+        </div>
+      </motion.button>
+      
+      {/* Tooltip for floating button */}
+      <div className="fixed bottom-20 right-6 bg-gray-800 text-white px-3 py-2 rounded-lg text-sm opacity-0 group-hover:opacity-100 transition-opacity z-30 pointer-events-none">
+        Ask AI Assistant
+      </div>
+      
+      {/* AI Symptom Checker Chatbot */}
+      <AISymptomChecker 
+        isVisible={showAIChatbot} 
+        onClose={() => setShowAIChatbot(false)} 
+      />
     </div>
   );
 };

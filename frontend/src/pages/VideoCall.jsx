@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
 import io from 'socket.io-client';
 import {
   MicrophoneIcon,
@@ -20,15 +21,21 @@ import {
   VideoCameraIcon as VideoCameraIconSolid
 } from '@heroicons/react/24/solid';
 import { dummyVideoCallSessions } from '../data/dummyData';
+import { useAuth } from '../context/AuthContext';
 
-const socket = io('http://localhost:5000');
+import { SOCKET_CONFIG, WEBRTC_CONFIG } from '../utils/config';
+
+const socket = io(SOCKET_CONFIG.URL, SOCKET_CONFIG.OPTIONS);
 
 const VideoCall = () => {
+  const { appointmentId } = useParams();
+  const navigate = useNavigate();
+  const { user, isDoctor } = useAuth();
   const localVideoRef = useRef(null);
   const remoteVideoRef = useRef(null);
   const pcRef = useRef(null);
   const localStreamRef = useRef(null);
-  const [roomId, setRoomId] = useState('video-room-1');
+  const [roomId, setRoomId] = useState(appointmentId ? `appointment-${appointmentId}` : 'video-room-1');
   const [muted, setMuted] = useState(false);
   const [cameraOn, setCameraOn] = useState(true);
   const [connected, setConnected] = useState(false);
@@ -74,7 +81,7 @@ const VideoCall = () => {
   }, [callStartTime, callStatus]);
 
   useEffect(() => {
-    const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+    const pc = new RTCPeerConnection({ iceServers: WEBRTC_CONFIG.ICE_SERVERS });
     pcRef.current = pc;
     
     pc.onicecandidate = (e) => {
@@ -104,7 +111,7 @@ const VideoCall = () => {
     socket.on('webrtc_offer', async ({ sdp }) => {
       setCallStatus('connecting');
       await pc.setRemoteDescription(new RTCSessionDescription(sdp));
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      const stream = await navigator.mediaDevices.getUserMedia(WEBRTC_CONFIG.MEDIA_CONSTRAINTS);
       stream.getTracks().forEach((t) => pc.addTrack(t, stream));
       localStreamRef.current = stream;
       if (localVideoRef.current) localVideoRef.current.srcObject = stream;
@@ -144,7 +151,7 @@ const VideoCall = () => {
     try {
       setCallStatus('connecting');
       const pc = pcRef.current;
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      const stream = await navigator.mediaDevices.getUserMedia(WEBRTC_CONFIG.MEDIA_CONSTRAINTS);
       stream.getTracks().forEach((t) => pc.addTrack(t, stream));
       localStreamRef.current = stream;
       if (localVideoRef.current) localVideoRef.current.srcObject = stream;
@@ -227,7 +234,7 @@ const VideoCall = () => {
     if (localVideoRef.current) localVideoRef.current.srcObject = null;
     if (remoteVideoRef.current) remoteVideoRef.current.srcObject = null;
     try { pc.close(); } catch {}
-    pcRef.current = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+    pcRef.current = new RTCPeerConnection({ iceServers: WEBRTC_CONFIG.ICE_SERVERS });
     setConnected(false);
     setMuted(false);
     setCameraOn(true);
@@ -235,6 +242,15 @@ const VideoCall = () => {
     setCallStartTime(null);
     setCallDuration('00:00');
     setIsRecording(false);
+    
+    // Navigate back to appropriate dashboard after call ends
+    setTimeout(() => {
+      if (isDoctor) {
+        navigate('/doctor/dashboard');
+      } else {
+        navigate('/patient/dashboard');
+      }
+    }, 2000);
   };
 
   const saveNotes = () => {

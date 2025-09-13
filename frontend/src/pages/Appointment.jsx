@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import { useAuth } from '../context/AuthContext';
 import Payment from '../components/Payment';
+import Breadcrumb from '../components/Breadcrumb';
 import { formatAmount } from '../utils/razorpay';
 
 const Appointment = () => {
@@ -148,9 +149,18 @@ const Appointment = () => {
   };
 
   if (showPayment) {
+    const paymentBreadcrumbs = [
+      { label: 'Home', path: '/' },
+      { label: 'Find Doctors', path: '/doctors' },
+      { label: doctor.name || 'Doctor', path: `/doctor/${doctorId}` },
+      { label: 'Book Appointment', path: `/appointment/${doctorId}` },
+      { label: 'Payment' }
+    ];
+
     return (
       <div className="min-h-screen bg-gray-50 py-8">
         <div className="max-w-2xl mx-auto px-4">
+          <Breadcrumb items={paymentBreadcrumbs} />
           <div className="bg-white rounded-lg shadow-lg p-6">
             <div className="text-center mb-6">
               <h2 className="text-2xl font-bold text-gray-900 mb-2">
@@ -198,7 +208,10 @@ const Appointment = () => {
             />
 
             <button
-              onClick={() => setStep(1)}
+              onClick={() => {
+                setStep(1);
+                setShowPayment(false);
+              }}
               className="w-full mt-4 py-2 px-4 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors duration-200"
             >
               ← Back to Appointment Details
@@ -209,9 +222,17 @@ const Appointment = () => {
     );
   }
 
+  const appointmentBreadcrumbs = [
+    { label: 'Home', path: '/' },
+    { label: 'Find Doctors', path: '/doctors' },
+    { label: doctor.name || 'Doctor', path: `/doctor/${doctorId}` },
+    { label: 'Book Appointment' }
+  ];
+
   return (
     <div className="min-h-screen bg-gray-50 py-8">
       <div className="max-w-4xl mx-auto px-4">
+        <Breadcrumb items={appointmentBreadcrumbs} />
         <div className="bg-white rounded-lg shadow-lg overflow-hidden">
           {/* Header */}
           <div className="bg-blue-600 text-white p-6">
@@ -355,10 +376,19 @@ const Appointment = () => {
             {/* Action Buttons */}
             <div className="flex space-x-4 pt-6 border-t">
               <button
-                onClick={() => navigate(-1)}
+                onClick={() => {
+                  // Try to go back to doctors page, with fallback options
+                  if (selectedDoctor) {
+                    navigate('/doctors');
+                  } else if (window.history.length > 1) {
+                    navigate(-1);
+                  } else {
+                    navigate('/doctors');
+                  }
+                }}
                 className="flex-1 py-3 px-4 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors duration-200"
               >
-                Cancel
+                ← Back to Doctors
               </button>
               <button
                 onClick={handleProceedToPayment}

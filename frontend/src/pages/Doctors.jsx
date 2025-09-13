@@ -1,9 +1,23 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { useApp } from '../context/AppContext';
 import { doctorAPI } from '../utils/api';
 import { dummyDoctors } from '../data/dummyData';
 import Footer from '../components/Footer';
+import Breadcrumb from '../components/Breadcrumb';
+import {
+  MagnifyingGlassIcon,
+  AdjustmentsHorizontalIcon,
+  StarIcon,
+  MapPinIcon,
+  ClockIcon,
+  CheckBadgeIcon,
+  HeartIcon,
+  AcademicCapIcon,
+  SparklesIcon
+} from '@heroicons/react/24/outline';
+import { StarIcon as StarSolidIcon } from '@heroicons/react/24/solid';
 import groupProfile from '../assets/assets_frontend/group_profiles.png';
 
 const Doctors = () => {
@@ -80,50 +94,96 @@ const Doctors = () => {
     navigate(`/appointment/${doctorId}`);
   };
 
-  return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-            {speciality ? `${speciality} Doctors` : 'All Doctors'}
-          </h1>
-          <p className="text-xl text-gray-600">
-            Find and book appointments with qualified healthcare professionals
-          </p>
-        </div>
+  const breadcrumbItems = [
+    { label: 'Home', path: '/' },
+    { label: 'Find Doctors' },
+    ...(speciality ? [{ label: `${speciality} Specialists` }] : [])
+  ];
 
-        {/* Search and Filters */}
-        <div className="bg-white rounded-lg shadow-md p-6 mb-8">
-          <form onSubmit={handleSearch} className="mb-6">
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <Breadcrumb items={breadcrumbItems} />
+        
+        {/* Enhanced Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="text-center mb-12"
+        >
+          <div className="relative">
+            <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-blue-600 via-purple-600 to-green-600 bg-clip-text text-transparent mb-4">
+              {speciality ? `${speciality} Specialists` : 'Find Your Perfect Doctor'}
+            </h1>
+            <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
+              <SparklesIcon className="w-8 h-8 text-yellow-400 animate-pulse" />
+            </div>
+          </div>
+          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+            Connect with qualified healthcare professionals and book appointments with ease.
+            {speciality && ` Showing specialists in ${speciality}.`}
+          </p>
+          <div className="mt-6 flex justify-center space-x-8 text-sm text-gray-500">
+            <div className="flex items-center space-x-2">
+              <CheckBadgeIcon className="w-5 h-5 text-green-500" />
+              <span>Verified Doctors</span>
+            </div>
+            <div className="flex items-center space-x-2">
+              <ClockIcon className="w-5 h-5 text-blue-500" />
+              <span>Instant Booking</span>
+            </div>
+            <div className="flex items-center space-x-2">
+              <HeartIcon className="w-5 h-5 text-red-500" />
+              <span>Quality Care</span>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Enhanced Search and Filters */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="bg-white rounded-2xl shadow-xl p-8 mb-10 border border-gray-100"
+        >
+          <div className="flex items-center mb-6">
+            <AdjustmentsHorizontalIcon className="w-6 h-6 text-blue-600 mr-3" />
+            <h2 className="text-2xl font-bold text-gray-900">Find Your Doctor</h2>
+          </div>
+          
+          <form onSubmit={handleSearch} className="mb-8">
             <div className="flex flex-col md:flex-row gap-4">
-              <div className="flex-1">
+              <div className="flex-1 relative">
+                <MagnifyingGlassIcon className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
                 <input
                   type="text"
-                  placeholder="Search doctors by name or specialization..."
+                  placeholder="Search doctors by name, specialization, or condition..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full pl-12 pr-4 py-4 border border-gray-200 rounded-xl focus:outline-none focus:ring-3 focus:ring-blue-500 focus:border-transparent text-lg transition-all"
                 />
               </div>
-              <button
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
                 type="submit"
-                className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors"
+                className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-8 py-4 rounded-xl hover:from-blue-700 hover:to-blue-800 transition-all shadow-lg font-semibold"
               >
-                Search
-              </button>
+                Search Doctors
+              </motion.button>
             </div>
           </form>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
+                <AcademicCapIcon className="w-4 h-4 mr-2 text-blue-600" />
                 Specialization
               </label>
               <select
                 value={filters.specialization}
                 onChange={(e) => handleFilterChange('specialization', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-3 focus:ring-blue-500 focus:border-transparent bg-gray-50 hover:bg-white transition-all"
               >
                 <option value="">All Specializations</option>
                 {specializations.map((spec) => (
@@ -133,24 +193,26 @@ const Doctors = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
+                <StarIcon className="w-4 h-4 mr-2 text-yellow-500" />
                 Min Rating
               </label>
               <select
                 value={filters.minRating}
                 onChange={(e) => handleFilterChange('minRating', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-3 focus:ring-blue-500 focus:border-transparent bg-gray-50 hover:bg-white transition-all"
               >
                 <option value="">Any Rating</option>
-                <option value="4">4+ Stars</option>
-                <option value="3">3+ Stars</option>
-                <option value="2">2+ Stars</option>
-                <option value="1">1+ Stars</option>
+                <option value="4">⭐ 4+ Stars</option>
+                <option value="3">⭐ 3+ Stars</option>
+                <option value="2">⭐ 2+ Stars</option>
+                <option value="1">⭐ 1+ Stars</option>
               </select>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
+                <span className="mr-2">💰</span>
                 Max Fee (₹)
               </label>
               <input
@@ -158,24 +220,25 @@ const Doctors = () => {
                 placeholder="e.g., 1000"
                 value={filters.maxFee}
                 onChange={(e) => handleFilterChange('maxFee', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-3 focus:ring-blue-500 focus:border-transparent bg-gray-50 hover:bg-white transition-all"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-semibold text-gray-700 mb-3 flex items-center">
+                <AdjustmentsHorizontalIcon className="w-4 h-4 mr-2 text-purple-600" />
                 Sort By
               </label>
               <select
                 value={filters.sortBy}
                 onChange={(e) => handleFilterChange('sortBy', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-3 focus:ring-blue-500 focus:border-transparent bg-gray-50 hover:bg-white transition-all"
               >
-                <option value="newest">Newest First</option>
-                <option value="rating">Highest Rated</option>
-                <option value="fee-low">Fee: Low to High</option>
-                <option value="fee-high">Fee: High to Low</option>
-                <option value="experience">Most Experienced</option>
+                <option value="newest">🆕 Newest First</option>
+                <option value="rating">⭐ Highest Rated</option>
+                <option value="fee-low">💰 Fee: Low to High</option>
+                <option value="fee-high">💎 Fee: High to Low</option>
+                <option value="experience">🎓 Most Experienced</option>
               </select>
             </div>
           </div>
@@ -191,145 +254,221 @@ const Doctors = () => {
               {pagination.totalDoctors} doctors found
             </div>
           </div>
-        </div>
+        </motion.div>
 
-        {/* Doctors Grid */}
+        {/* Enhanced Doctors Grid */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.4 }}
+        >
         {doctors.length > 0 ? (
           <>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {doctors.map((doctor) => (
-                <div key={doctor._id} className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
-                  <div className="p-6">
-                    <div className="flex items-start mb-4">
-                      {/* If you want to insert your own image, replace src below */}
-                      <img src={doctor.user?.profilePicture || groupProfile} alt={doctor.user?.name} className="w-16 h-16 rounded-full object-cover mr-4" />
-                      <div className="flex-1">
-                        <h3 className="text-xl font-semibold text-gray-900">
-                          Dr. {doctor.user?.name}
-                        </h3>
-                        <p className="text-blue-600 font-medium">{doctor.specialization}</p>
-                        <p className="text-gray-500 text-sm">Senior Consultant</p>
-                        <p className="text-gray-600 text-sm">
-                          {doctor.experience} years experience
-                        </p>
-                      </div>
-                    </div>
-                    
-                    <div className="mb-4">
-                      <div className="flex items-center mb-2">
-                        <div className="flex text-yellow-400">
-                          {[...Array(5)].map((_, i) => (
-                            <svg
-                              key={i}
-                              className={`w-4 h-4 ${i < Math.floor(doctor.rating?.average || 0) ? 'text-yellow-400' : 'text-gray-300'}`}
-                              fill="currentColor"
-                              viewBox="0 0 20 20"
-                            >
-                              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                            </svg>
-                          ))}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {doctors.map((doctor, index) => (
+                <motion.div
+                  key={doctor._id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.1 * index }}
+                  whileHover={{ y: -5, scale: 1.02 }}
+                  className="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-2xl transition-all duration-300 border border-gray-100 group"
+                >
+                  <div className="relative">
+                    <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-500 via-purple-500 to-green-500"></div>
+                    <div className="p-8">
+                      <div className="flex items-start mb-6">
+                        <div className="relative">
+                          <img 
+                            src={doctor.user?.profilePicture || groupProfile} 
+                            alt={doctor.user?.name} 
+                            className="w-20 h-20 rounded-full object-cover ring-4 ring-blue-100 group-hover:ring-blue-200 transition-all" 
+                          />
+                          <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-green-500 rounded-full border-2 border-white flex items-center justify-center">
+                            <CheckBadgeIcon className="w-3 h-3 text-white" />
+                          </div>
                         </div>
-                        <span className="ml-2 text-sm text-gray-600">
-                          {doctor.rating?.average || 0} ({doctor.rating?.count || 0} reviews)
-                        </span>
+                        <div className="flex-1 ml-4">
+                          <h3 className="text-xl font-bold text-gray-900 mb-1">
+                            Dr. {doctor.user?.name}
+                          </h3>
+                          <p className="text-blue-600 font-semibold mb-1">{doctor.specialization}</p>
+                          <p className="text-gray-500 text-sm flex items-center">
+                            <AcademicCapIcon className="w-4 h-4 mr-1" />
+                            Senior Consultant
+                          </p>
+                          <p className="text-gray-600 text-sm flex items-center mt-1">
+                            <ClockIcon className="w-4 h-4 mr-1" />
+                            {doctor.experience} years experience
+                          </p>
+                        </div>
+                      </div>
+                    
+                      <div className="mb-6">
+                        <div className="flex items-center justify-between mb-3">
+                          <div className="flex items-center">
+                            <div className="flex">
+                              {[...Array(5)].map((_, i) => (
+                                <StarSolidIcon
+                                  key={i}
+                                  className={`w-4 h-4 ${i < Math.floor(doctor.rating?.average || 4.5) ? 'text-yellow-400' : 'text-gray-200'}`}
+                                />
+                              ))}
+                            </div>
+                            <span className="ml-2 text-sm font-medium text-gray-700">
+                              {doctor.rating?.average || 4.5} ({doctor.rating?.count || 127} reviews)
+                            </span>
+                          </div>
+                          <div className="flex items-center text-green-600">
+                            <div className="w-2 h-2 bg-green-500 rounded-full mr-1"></div>
+                            <span className="text-xs font-medium">Available</span>
+                          </div>
+                        </div>
+                        
+                        {doctor.bio ? (
+                          <p className="text-gray-600 text-sm line-clamp-2 mb-3">
+                            {doctor.bio}
+                          </p>
+                        ) : (
+                          <p className="text-gray-600 text-sm mb-3">
+                            Experienced {doctor.specialization} specialist providing quality healthcare with personalized treatment plans.
+                          </p>
+                        )}
+                        
+                        <div className="flex items-center justify-between text-xs text-gray-500 mb-4">
+                          <div className="flex items-center">
+                            <MapPinIcon className="w-3 h-3 mr-1" />
+                            <span>City Hospital</span>
+                          </div>
+                          <div className="flex items-center">
+                            <ClockIcon className="w-3 h-3 mr-1" />
+                            <span>Next: Today 2:30 PM</span>
+                          </div>
+                        </div>
+                      </div>
+                    
+                      <div className="bg-gradient-to-r from-blue-50 to-green-50 rounded-xl p-4 mb-6">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <div className="text-2xl font-bold text-gray-900">
+                              ₹{doctor.consultationFee || 500}
+                            </div>
+                            <div className="text-sm text-gray-600">
+                              per consultation
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <div className="text-sm text-green-600 font-medium">💰 Best Price</div>
+                            <div className="text-xs text-gray-500">Save 20% today</div>
+                          </div>
+                        </div>
                       </div>
                       
-                      {doctor.bio && (
-                        <p className="text-gray-600 text-sm line-clamp-2">
-                          {doctor.bio}
-                        </p>
-                      )}
-                    </div>
-                    
-                    <div className="flex items-center justify-between mb-4">
-                      <div className="text-lg font-semibold text-gray-900">
-                        ₹{doctor.consultationFee}
+                      <div className="flex gap-3">
+                        <motion.button
+                          whileHover={{ scale: 1.05 }}
+                          whileTap={{ scale: 0.95 }}
+                          onClick={() => handleViewDoctor(doctor._id)}
+                          className="flex-1 bg-gray-100 text-gray-700 py-3 px-4 rounded-xl hover:bg-gray-200 transition-colors font-medium"
+                        >
+                          👤 Profile
+                        </motion.button>
+                        <motion.button
+                          whileHover={{ scale: 1.05 }}
+                          whileTap={{ scale: 0.95 }}
+                          onClick={() => handleBookAppointment(doctor._id)}
+                          className="flex-1 bg-gradient-to-r from-blue-600 to-blue-700 text-white py-3 px-4 rounded-xl hover:from-blue-700 hover:to-blue-800 transition-all shadow-lg font-medium"
+                        >
+                          📅 Book Now
+                        </motion.button>
                       </div>
-                      <div className="text-sm text-gray-600">
-                        per consultation
-                      </div>
-                    </div>
-                    
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => handleViewDoctor(doctor._id)}
-                        className="flex-1 bg-gray-100 text-gray-700 py-2 px-4 rounded-lg hover:bg-gray-200 transition-colors"
-                      >
-                        View Profile
-                      </button>
-                      <button
-                        onClick={() => handleBookAppointment(doctor._id)}
-                        className="flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors"
-                      >
-                        Book Now
-                      </button>
                     </div>
                   </div>
-                </div>
+                </motion.div>
               ))}
             </div>
 
-            {/* Pagination */}
+            {/* Enhanced Pagination */}
             {pagination.totalPages > 1 && (
-              <div className="mt-8 flex justify-center">
-                <div className="flex items-center space-x-2">
-                  <button
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="mt-12 flex justify-center"
+              >
+                <div className="flex items-center space-x-2 bg-white rounded-xl shadow-lg p-2">
+                  <motion.button
+                    whileHover={{ scale: 1.1 }}
+                    whileTap={{ scale: 0.9 }}
                     onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
                     disabled={!pagination.hasPrev}
-                    className="px-3 py-2 border border-gray-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
+                    className="px-4 py-2 border border-gray-200 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-blue-50 transition-colors font-medium"
                   >
-                    Previous
-                  </button>
+                    ← Previous
+                  </motion.button>
                   
                   {[...Array(pagination.totalPages)].map((_, i) => (
-                    <button
+                    <motion.button
                       key={i + 1}
+                      whileHover={{ scale: 1.1 }}
+                      whileTap={{ scale: 0.9 }}
                       onClick={() => setCurrentPage(i + 1)}
-                      className={`px-3 py-2 border rounded-lg ${
+                      className={`px-4 py-2 rounded-lg transition-all font-medium ${
                         currentPage === i + 1
-                          ? 'bg-blue-600 text-white border-blue-600'
-                          : 'border-gray-300 hover:bg-gray-50'
+                          ? 'bg-blue-600 text-white shadow-lg'
+                          : 'hover:bg-gray-50 text-gray-700'
                       }`}
                     >
                       {i + 1}
-                    </button>
+                    </motion.button>
                   ))}
                   
-                  <button
+                  <motion.button
+                    whileHover={{ scale: 1.1 }}
+                    whileTap={{ scale: 0.9 }}
                     onClick={() => setCurrentPage(prev => Math.min(prev + 1, pagination.totalPages))}
                     disabled={!pagination.hasNext}
-                    className="px-3 py-2 border border-gray-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50"
+                    className="px-4 py-2 border border-gray-200 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-blue-50 transition-colors font-medium"
                   >
-                    Next
-                  </button>
+                    Next →
+                  </motion.button>
                 </div>
-              </div>
+              </motion.div>
             )}
           </>
         ) : (
-          <div className="text-center py-12">
-            <div className="text-gray-500 text-lg">
-              No doctors found. Showing sample doctors.
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="text-center py-16"
+          >
+            <div className="max-w-md mx-auto">
+              <div className="text-6xl mb-4">🔍</div>
+              <h3 className="text-2xl font-bold text-gray-900 mb-4">No Doctors Found</h3>
+              <p className="text-gray-600 mb-8">We couldn't find any doctors matching your criteria. Try adjusting your filters or search terms.</p>
+              
+              <div className="space-y-4">
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={clearFilters}
+                  className="w-full bg-blue-600 text-white py-3 px-6 rounded-xl hover:bg-blue-700 transition-colors font-medium"
+                >
+                  Clear All Filters
+                </motion.button>
+                
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => navigate('/doctors')}
+                  className="w-full bg-gray-100 text-gray-700 py-3 px-6 rounded-xl hover:bg-gray-200 transition-colors font-medium"
+                >
+                  Browse All Doctors
+                </motion.button>
+              </div>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
-              {[1,2,3].map((i) => (
-                <div key={i} className="bg-white rounded-lg shadow-md p-6 cursor-pointer" onClick={() => navigate(`/sample-doctor/${i}`)}>
-                  {/* Replace with your asset path */}
-                  <img src="/path/to/your/asset.png" alt={`Doctor ${i}`} className="w-16 h-16 rounded-full object-cover mb-3 mx-auto" />
-                  <h3 className="text-xl font-semibold text-gray-900">Dr. Sample {i}</h3>
-                  <p className="text-blue-600">General Physician</p>
-                  <p className="text-gray-500">Senior Consultant</p>
-                </div>
-              ))}
-            </div>
-            <button
-              onClick={clearFilters}
-              className="mt-6 text-blue-600 hover:text-blue-800 font-medium"
-            >
-              Clear filters to see all doctors
-            </button>
-          </div>
+          </motion.div>
         )}
+        </motion.div>
       </div>
     </div>
   );

@@ -56,6 +56,7 @@ const App = () => {
             <Route path='/sample-doctor/:id' element={<SampleDoctor />} />
             <Route path='/chat' element={<Chat />} />
             <Route path='/video' element={<VideoCall />} />
+            <Route path='/video/:appointmentId' element={<VideoCall />} />
             <Route path='/my-profile' element={<MyProfile />} />
             <Route path='/my-appointments' element={<MyAppointments />} />
             <Route path='/appointment/:doctorId' element={<Appointment />} />
@@ -66,7 +67,12 @@ const App = () => {
             <Route path='/admin/doctors' element={<ManageDoctors />} />
             <Route path='/admin/patients' element={<ManagePatients />} />
             <Route path='/doctor/dashboard' element={<DoctorDashboard />} />
+            <Route path='/doctor/appointments' element={<MyAppointments />} />
             <Route path='/patient/dashboard' element={<PatientDashboard />} />
+            <Route path='/patient/appointments' element={<MyAppointments />} />
+            <Route path='/patient/video-calls' element={<VideoCall />} />
+            <Route path='/patient/chat' element={<Chat />} />
+            <Route path='/patient/records' element={<MyProfile />} />
             <Route path='/patient/*' element={<PatientDashboard />} />
             <Route path='/demo' element={<RealTimeDemo />} />
             

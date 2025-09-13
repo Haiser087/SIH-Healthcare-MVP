@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import io from 'socket.io-client';
 import { 
   PaperAirplaneIcon, 
@@ -13,11 +14,20 @@ import {
 } from '@heroicons/react/24/outline';
 import { HeartIcon } from '@heroicons/react/24/solid';
 import { dummyChatMessages, getDoctorById } from '../data/dummyData';
+import { useAuth } from '../context/AuthContext';
 
 const socket = io('http://localhost:5000');
 
 const Chat = () => {
-  const [roomId, setRoomId] = useState('room1');
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { user, isDoctor } = useAuth();
+  
+  // Get appointment ID from URL params
+  const searchParams = new URLSearchParams(location.search);
+  const appointmentId = searchParams.get('appointment');
+  
+  const [roomId, setRoomId] = useState(appointmentId ? `appointment-${appointmentId}` : 'room1');
   const [messages, setMessages] = useState(dummyChatMessages.filter(msg => msg.roomId === 'room1'));
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
@@ -195,6 +205,15 @@ const Chat = () => {
               </div>
               
               <div className="flex items-center space-x-2">
+                {appointmentId && (
+                  <button 
+                    onClick={() => navigate(`/video/${appointmentId}`)}
+                    className="p-2 hover:bg-white/10 rounded-lg transition-colors"
+                    title="Start Video Call"
+                  >
+                    <VideoCameraIcon className="w-5 h-5" />
+                  </button>
+                )}
                 <button className="p-2 hover:bg-white/10 rounded-lg transition-colors">
                   <PhoneIcon className="w-5 h-5" />
                 </button>

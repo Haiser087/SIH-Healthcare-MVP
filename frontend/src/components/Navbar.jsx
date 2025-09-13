@@ -1,7 +1,8 @@
 import React, { useState } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import NotificationSystem from "./NotificationSystem";
+import { NavigationRoutes } from "../utils/navigationUtils";
 import profilePic from "../assets/assets_frontend/profile_pic.png";
 import dropdownIcon from "../assets/assets_frontend/dropdown_icon.svg";
 
@@ -62,7 +63,7 @@ const Navbar = () => {
             </button>
           )}
           
-b           {/* {isAuthenticated && <NotificationSystem />} */}
+          {/* {isAuthenticated && <NotificationSystem />} */}
           
           {isAuthenticated ? (
             <div className="relative">

@@ -10,6 +10,9 @@ import appointmentRoutes from './routes/appointment.js';
 import adminRoutes from './routes/admin.js';
 import paymentRoutes from './routes/payments.js';
 import reportRoutes from './routes/reports.js';
+import videoRoutes from './routes/video.js';
+import chatRoutes from './routes/chat.js';
+import aiRoutes from './routes/ai.js';
 import http from 'http';
 import { Server as SocketIOServer } from 'socket.io';
 
@@ -25,6 +28,9 @@ const io = new SocketIOServer(httpServer, {
   }
 });
 
+// Make io globally available for models
+global.io = io;
+
 // Middleware
 app.use(cors({ 
   origin: ['http://localhost:5173', 'http://localhost:5174'], 
@@ -37,6 +43,14 @@ app.use(cookieParser());
 // Database connection with improved configuration
 const connectDB = async () => {
   try {
+    // Check if MONGODB_URI is defined
+    if (!process.env.MONGODB_URI) {
+      console.log('⚠️  No MONGODB_URI found in config.env');
+      console.log('📋 The AI symptom checker will work with fallback local analysis');
+      console.log('🚀 Starting server without database connection...');
+      return;
+    }
+    
     const conn = await mongoose.connect(process.env.MONGODB_URI, {
       serverSelectionTimeoutMS: 5000, // Timeout after 5s instead of 30s
       socketTimeoutMS: 45000, // Close sockets after 45 seconds of inactivity
@@ -66,23 +80,19 @@ const connectDB = async () => {
     // If local MongoDB fails, try to provide helpful error message
     if (error.message.includes('ECONNREFUSED')) {
       console.log('\n❌ Local MongoDB connection failed!');
-      console.log('📋 To fix this, you have two options:');
-      console.log('\n1. Start local MongoDB:');
-      console.log('   - Install MongoDB from https://www.mongodb.com/try/download/community');
-      console.log('   - Start MongoDB service: mongod');
-      console.log('\n2. Use MongoDB Atlas (recommended):');
-      console.log('   - Create a free cluster at https://cloud.mongodb.com');
-      console.log('   - Update MONGODB_URI in config.env with your Atlas connection string');
-      console.log('\n⏳ Retrying connection in 5 seconds...');
+      console.log('📋 Server will continue running with limited functionality');
+      console.log('🤖 AI Symptom Checker will work with local analysis');
+      console.log('\n💡 To enable full features, install MongoDB:');
+      console.log('   - Install from: https://www.mongodb.com/try/download/community');
+      console.log('   - Start service: mongod');
+      console.log('   - Or use MongoDB Atlas: https://cloud.mongodb.com');
       
-      // Retry connection after 5 seconds
-      setTimeout(() => {
-        console.log('🔄 Retrying MongoDB connection...');
-        connectDB();
-      }, 5000);
+      // Don't retry or exit, just continue with limited functionality
+      global.mongoConnected = false;
     } else {
-      // For other errors, exit the process
-      process.exit(1);
+      // For other critical errors, continue with warning
+      console.log('⚠️  Database unavailable, running in offline mode');
+      global.mongoConnected = false;
     }
   }
 };
@@ -101,6 +111,9 @@ app.use('/api/appointments', appointmentRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/reports', reportRoutes);
+app.use('/api/video', videoRoutes);
+app.use('/api/chat', chatRoutes);
+app.use('/api/ai', aiRoutes);
 app.use('/uploads', express.static('uploads'));
 
 // Health check endpoint
@@ -154,9 +167,18 @@ const PORT = process.env.PORT || 5000;
 
 // Simple signaling namespace for chat/video
 io.on('connection', (socket) => {
+  console.log('New socket connection:', socket.id);
+  
   // Join a room per appointment or doctor-patient pair
   socket.on('join_room', (roomId) => {
     socket.join(roomId);
+    console.log(`Socket ${socket.id} joined room ${roomId}`);
+    
+    // Notify others in the room about new user
+    socket.to(roomId).emit('user_joined', {
+      socketId: socket.id,
+      timestamp: new Date()
+    });
   });
 
   // Chat messages
@@ -166,13 +188,28 @@ io.on('connection', (socket) => {
 
   // WebRTC signaling
   socket.on('webrtc_offer', ({ roomId, sdp }) => {
+    console.log('WebRTC offer received for room:', roomId);
     socket.to(roomId).emit('webrtc_offer', { sdp });
   });
+  
   socket.on('webrtc_answer', ({ roomId, sdp }) => {
+    console.log('WebRTC answer received for room:', roomId);
     socket.to(roomId).emit('webrtc_answer', { sdp });
   });
+  
   socket.on('webrtc_ice_candidate', ({ roomId, candidate }) => {
+    console.log('ICE candidate received for room:', roomId);
     socket.to(roomId).emit('webrtc_ice_candidate', { candidate });
+  });
+  
+  // Handle disconnection
+  socket.on('disconnect', () => {
+    console.log('Socket disconnected:', socket.id);
+  });
+  
+  // Handle errors
+  socket.on('error', (error) => {
+    console.error('Socket error:', error);
   });
 });
 
